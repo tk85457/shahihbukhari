@@ -91,7 +91,8 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
         _isAdLoaded = false;
         _isLoadingAd = false;
       });
-      old?.dispose();
+      // Dispose only after the AdWidget has left the tree.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old?.dispose());
     } else {
       // Reward expired: resume loading ads if needed.
       if (_bannerAd == null && !_isLoadingAd) {
@@ -140,15 +141,18 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
 
   /// Resolves adaptive banner size once, then creates and loads the BannerAd.
   Future<void> _loadAd() async {
-    if (!AdService.isSupported || _isLoadingAd || AdFreeService.isAdFree) return;
+    if (!AdService.isSupported || _isLoadingAd || AdFreeService.isAdFree)
+      return;
     _isLoadingAd = true;
     _retryTimer?.cancel();
 
     // Resolve adaptive size once per widget instance (cached).
     if (_resolvedSize == null && mounted) {
       final screenWidth = MediaQuery.of(context).size.width.truncate();
-      final adaptive = await AdSize
-          .getCurrentOrientationAnchoredAdaptiveBannerAdSize(screenWidth);
+      final adaptive =
+          await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+            screenWidth,
+          );
       // Fallback to standard banner if platform call fails.
       _resolvedSize = adaptive ?? AdSize.banner;
     }
@@ -178,7 +182,12 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
               _isAdLoaded = true;
               _isLoadingAd = false;
             });
-            old?.dispose();
+            // On auto-refresh `ad` is the SAME object as `old`: keep it alive.
+            if (old != null && !identical(old, ad)) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => old.dispose(),
+              );
+            }
 
             // Rule: Jab ad fill ho jaye, toh saara retry completely BAND!
             _retryAttempt = 0;
@@ -186,7 +195,14 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
             _retryTimer = null;
           },
           onAdFailedToLoad: (ad, err) {
-            debugPrint('BannerAd ($unitId) failed [${err.code}]: ${err.message}');
+            debugPrint(
+              'BannerAd ($unitId) failed [${err.code}]: ${err.message}',
+            );
+            // Failed auto-refresh of the visible banner: do not dispose it.
+            if (mounted && identical(ad, _bannerAd)) {
+              _isLoadingAd = false;
+              return;
+            }
             ad.dispose();
             if (!mounted) return;
             _isLoadingAd = false;
@@ -223,8 +239,12 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
     if (_isAdLoaded && _bannerAd != null) return;
 
     _retryAttempt++;
-    final delaySeconds = _retryAttempt == 1 ? 15 : (_retryAttempt == 2 ? 30 : 60);
-    debugPrint('BannerAd retry #$_retryAttempt scheduled in ${delaySeconds}s...');
+    final delaySeconds = _retryAttempt == 1
+        ? 15
+        : (_retryAttempt == 2 ? 30 : 60);
+    debugPrint(
+      'BannerAd retry #$_retryAttempt scheduled in ${delaySeconds}s...',
+    );
     _retryTimer = Timer(Duration(seconds: delaySeconds), () {
       if (mounted && !_isAdLoaded) {
         _loadAd();
@@ -237,7 +257,10 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
   @override
   Widget build(BuildContext context) {
     // Return zero-size widget while loading, when no fill, or when 24h ad-free is active.
-    if (!AdService.isSupported || AdFreeService.isAdFree || !_isAdLoaded || _bannerAd == null) {
+    if (!AdService.isSupported ||
+        AdFreeService.isAdFree ||
+        !_isAdLoaded ||
+        _bannerAd == null) {
       return const SizedBox.shrink();
     }
 
@@ -246,10 +269,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
       child: SizedBox(
         width: _bannerAd!.size.width.toDouble(),
         height: _bannerAd!.size.height.toDouble(),
-        child: AdWidget(
-          key: ValueKey(_bannerAd.hashCode),
-          ad: _bannerAd!,
-        ),
+        child: AdWidget(key: ValueKey(_bannerAd.hashCode), ad: _bannerAd!),
       ),
     );
   }

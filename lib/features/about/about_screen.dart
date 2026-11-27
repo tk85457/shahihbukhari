@@ -82,7 +82,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Version 1.1.25',
+                    'Version 1.1.26',
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                   ),
                 ],

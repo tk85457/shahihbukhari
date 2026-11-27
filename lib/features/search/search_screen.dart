@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../data/repositories/hadith_repository.dart';
 import '../../domain/models/models.dart';
 import '../settings/settings_provider.dart';
+import '../../widgets/text_preview.dart';
 import '../collections/collections_screen.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -539,6 +540,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     bool isDark,
     int maxLines,
   ) {
+    // Shape only a short window around the match, not the whole hadith.
+    text = previewText(text, query: query);
     if (query.isEmpty) {
       return Text(
         text,

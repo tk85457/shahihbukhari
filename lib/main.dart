@@ -9,10 +9,17 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'theme/app_theme.dart';
 import 'core/router.dart';
 import 'core/ads/ad_free_service.dart';
+import 'core/platform/native_bridge.dart';
 import 'features/settings/settings_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Memory hygiene for low-end phones: Flutter's default image cache may hold
+  // up to 100 MB of decoded bitmaps. This is a text app, 40 MB is plenty.
+  final imageCache = PaintingBinding.instance.imageCache;
+  imageCache.maximumSizeBytes = 40 << 20;
+  imageCache.maximumSize = 200;
 
   // Production logging hygiene: in release mode, completely silence debug prints
   if (kReleaseMode) {
@@ -59,10 +66,20 @@ void main() {
 class _Bootstrap extends StatelessWidget {
   const _Bootstrap();
 
+  /// Runs once: SharedPreferences + a tiny native call that tells us whether
+  /// this is a memory-constrained phone (decides if the ad stack may run).
+  static final Future<SharedPreferences> _load = _init();
+
+  static Future<SharedPreferences> _init() async {
+    final prefs = await SharedPreferences.getInstance();
+    await NativeBridge.init();
+    return prefs;
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<SharedPreferences>(
-      future: SharedPreferences.getInstance(),
+      future: _load,
       builder: (context, snapshot) {
         final prefs = snapshot.data;
         if (prefs == null) {

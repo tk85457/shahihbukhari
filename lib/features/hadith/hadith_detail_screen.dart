@@ -15,6 +15,7 @@ import '../notes/notes_screen.dart' show allNotesWithInfoProvider;
 import '../hadith/hadith_list_screen.dart';
 import '../home/home_screen.dart' show statsProvider, chapterProgressProvider;
 import 'share_image_screen.dart';
+import '../../widgets/chunked_text.dart';
 import '../../core/services/in_app_review_service.dart';
 
 final hadithsByChapterProvider = FutureProvider.family<List<Hadith>, int>((
@@ -327,7 +328,7 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                Text(
+                                ChunkedText(
                                   activeHadith.arabicText,
                                   textAlign: TextAlign.right,
                                   textDirection: TextDirection.rtl,
@@ -519,7 +520,7 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
                             // Urdu Text
                             if (settings.showUrdu &&
                                 activeHadith.urduText.isNotEmpty) ...[
-                              Text(
+                              ChunkedText(
                                 activeHadith.urduText,
                                 textAlign: _getAlignment(
                                   settings.urduAlignment,
@@ -543,7 +544,7 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
                             if (settings.showEnglish) ...[
                               const Divider(height: 1),
                               const SizedBox(height: 12),
-                              Text(
+                              ChunkedText(
                                 activeHadith.englishText,
                                 textAlign: TextAlign.left,
                                 textDirection: TextDirection.ltr,

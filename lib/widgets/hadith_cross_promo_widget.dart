@@ -18,10 +18,7 @@ class HadithBookItem {
 class HadithCrossPromoWidget extends StatelessWidget {
   final String currentPackageName;
 
-  const HadithCrossPromoWidget({
-    super.key,
-    required this.currentPackageName,
-  });
+  const HadithCrossPromoWidget({super.key, required this.currentPackageName});
 
   static const List<HadithBookItem> _allHadithBooks = [
     HadithBookItem(
@@ -64,7 +61,9 @@ class HadithCrossPromoWidget extends StatelessWidget {
 
   Future<void> _openPlayStore(String packageName) async {
     final Uri url = Uri.parse("market://details?id=$packageName");
-    final Uri webUrl = Uri.parse("https://play.google.com/store/apps/details?id=$packageName");
+    final Uri webUrl = Uri.parse(
+      "https://play.google.com/store/apps/details?id=$packageName",
+    );
 
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
@@ -120,11 +119,18 @@ class HadithCrossPromoWidget extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
                     backgroundColor: const Color(0xFF0A7E47).withAlpha(38),
-                    child: Icon(book.icon, color: const Color(0xFF0A7E47), size: 20),
+                    child: Icon(
+                      book.icon,
+                      color: const Color(0xFF0A7E47),
+                      size: 20,
+                    ),
                   ),
                   title: Text(
                     book.title,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
                   ),
                   subtitle: Text(
                     book.subtitle,
@@ -135,7 +141,10 @@ class HadithCrossPromoWidget extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0A7E47),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),

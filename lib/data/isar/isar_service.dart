@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show Database, Sqflite;
 import 'isar_models.dart';
 import '../database/app_database.dart';
@@ -10,6 +11,10 @@ import '../database/app_database.dart';
 /// holds a copy of chapters + hadiths so full-text style search is fast.
 class IsarService {
   static final IsarService instance = IsarService._init();
+
+  /// Set once the Isar catalog is known to be COMPLETE. While it is set, the
+  /// app does not open Isar at startup at all (it opens lazily on first search).
+  static const String _kCatalogReadyKey = 'isar_catalog_ready_v1';
 
   /// Rows copied per batch. Small batches keep every Dart event-loop slice
   /// short, so touch/draw events are never starved on low-end phones.
@@ -38,6 +43,30 @@ class IsarService {
       _opening = null; // allow a clean retry on the next call
       rethrow;
     }
+  }
+
+  /// Startup hook (called from the splash screen).
+  ///
+  /// Opening Isar spins up its own native threads and memory-maps a large
+  /// index file. It is only needed for search, so once the catalog is known
+  /// to be complete we do NOT open it at startup any more - the first search
+  /// opens it lazily (and `_ensureCatalogImported` still verifies/repairs it).
+  /// Only a first launch or an incomplete import warms it up here.
+  Future<void> warmUpIfNeeded() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_kCatalogReadyKey) == true) return;
+    } catch (_) {
+      // Unknown state -> be safe and warm up.
+    }
+    await db;
+  }
+
+  Future<void> _markCatalogReady() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_kCatalogReadyKey, true);
+    } catch (_) {}
   }
 
   /// Completes when the Isar warm-up (which includes the long first-launch
@@ -90,12 +119,16 @@ class IsarService {
     if (expected == 0) return; // nothing to index
 
     final imported = await isar.isarHadiths.count();
-    if (imported == expected) return; // already complete
+    if (imported == expected) {
+      await _markCatalogReady(); // already complete
+      return;
+    }
 
     debugPrint(
       'Isar catalog incomplete ($imported/$expected). Re-importing cleanly.',
     );
     await _importCatalog(isar, sqlite);
+    await _markCatalogReady();
   }
 
   Future<void> _importCatalog(Isar isar, Database sqlite) async {

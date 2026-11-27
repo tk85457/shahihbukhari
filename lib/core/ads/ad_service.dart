@@ -5,7 +5,9 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdService {
   /// Reactive notifier for widgets to listen to consent state changes.
-  static final ValueNotifier<bool> canRequestAdsNotifier = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> canRequestAdsNotifier = ValueNotifier<bool>(
+    false,
+  );
 
   /// Synchronous getter to check if ads can currently be requested.
   static bool get canRequestAds => canRequestAdsNotifier.value;
@@ -20,19 +22,24 @@ class AdService {
   static bool _gatherStarted = false;
 
   /// Production Banner Ad Unit ID
-  static const String androidProductionBannerId = 'ca-app-pub-3362561286987631/2534015179';
+  static const String androidProductionBannerId =
+      'ca-app-pub-3362561286987631/2534015179';
 
   /// Production Rewarded Ad Unit ID
-  static const String androidProductionRewardedId = 'ca-app-pub-3362561286987631/8907851839';
+  static const String androidProductionRewardedId =
+      'ca-app-pub-3362561286987631/8907851839';
 
   /// Test Banner Ad Unit ID for Android
-  static const String androidTestBannerId = 'ca-app-pub-3940256099942544/6300978111';
+  static const String androidTestBannerId =
+      'ca-app-pub-3940256099942544/6300978111';
 
   /// Test Rewarded Ad Unit ID for Android
-  static const String androidTestRewardedId = 'ca-app-pub-3940256099942544/5224354917';
+  static const String androidTestRewardedId =
+      'ca-app-pub-3940256099942544/5224354917';
 
   /// Test Banner Ad Unit ID for iOS
-  static const String iosTestBannerId = 'ca-app-pub-3940256099942544/2934735716';
+  static const String iosTestBannerId =
+      'ca-app-pub-3940256099942544/2934735716';
 
   /// Check if ads are supported on the current platform
   static bool get isSupported {
@@ -86,7 +93,9 @@ class AdService {
           if (!updateCompleter.isCompleted) updateCompleter.complete();
         },
         (FormError error) {
-          debugPrint('Consent info update failed (${error.errorCode}): ${error.message}');
+          debugPrint(
+            'Consent info update failed (${error.errorCode}): ${error.message}',
+          );
           if (!updateCompleter.isCompleted) updateCompleter.complete();
         },
       );
@@ -101,7 +110,9 @@ class AdService {
       final formCompleter = Completer<void>();
       ConsentForm.loadAndShowConsentFormIfRequired((FormError? formError) {
         if (formError != null) {
-          debugPrint('Consent form error (${formError.errorCode}): ${formError.message}');
+          debugPrint(
+            'Consent form error (${formError.errorCode}): ${formError.message}',
+          );
         }
         if (!formCompleter.isCompleted) formCompleter.complete();
       });
@@ -144,7 +155,9 @@ class AdService {
           _isMobileAdsInitialized = true;
           debugPrint('MobileAds SDK initialized successfully.');
           initStatus.adapterStatuses.forEach((key, value) {
-            debugPrint('ADAPTER_STATUS: [$key] -> state=${value.state}, desc=${value.description}');
+            debugPrint(
+              'ADAPTER_STATUS: [$key] -> state=${value.state}, desc=${value.description}',
+            );
           });
         } catch (e) {
           debugPrint('MobileAds initialization failed: $e');
@@ -182,7 +195,8 @@ class AdService {
   static Future<bool> isPrivacyOptionsRequired() async {
     if (!isSupported) return false;
     try {
-      final status = await ConsentInformation.instance.getPrivacyOptionsRequirementStatus();
+      final status = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus();
       return status == PrivacyOptionsRequirementStatus.required;
     } catch (e) {
       debugPrint('AdService: Error checking privacy options status: $e');
@@ -198,7 +212,9 @@ class AdService {
     try {
       ConsentForm.showPrivacyOptionsForm((FormError? formError) async {
         if (formError != null) {
-          debugPrint('AdService: Privacy options form error (${formError.errorCode}): ${formError.message}');
+          debugPrint(
+            'AdService: Privacy options form error (${formError.errorCode}): ${formError.message}',
+          );
         }
 
         canRequestAdsNotifier.value = true;
@@ -208,7 +224,9 @@ class AdService {
             await MobileAds.instance.initialize();
             _isMobileAdsInitialized = true;
           } catch (e) {
-            debugPrint('MobileAds initialization failed after privacy options update: $e');
+            debugPrint(
+              'MobileAds initialization failed after privacy options update: $e',
+            );
           }
         }
 
@@ -282,7 +300,9 @@ class AdService {
             completer.complete(ad);
           },
           onAdFailedToLoad: (err) {
-            debugPrint('RewardedAd failed to load [${err.code}]: ${err.message}');
+            debugPrint(
+              'RewardedAd failed to load [${err.code}]: ${err.message}',
+            );
             if (!completer.isCompleted) completer.complete(null);
           },
         ),

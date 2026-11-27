@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../theme/app_theme.dart';
 import '../../data/repositories/hadith_repository.dart';
 import '../settings/settings_provider.dart';
+import '../../widgets/text_preview.dart';
 import '../../domain/models/models.dart';
 
 final collectionDetailsProvider = FutureProvider.family<HadithCollection?, int>(
@@ -149,7 +150,7 @@ class CollectionDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        hadith.englishText,
+                        previewText(hadith.englishText),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTheme.safeGetFont(

@@ -4,14 +4,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Official Google Play Native In-App Review Service:
-/// 
+///
 /// 1. Native In-App Review (Automatic):
 ///    - Calls Google Play's official Native In-App Review dialog (`requestReview()`).
 ///    - User can give 1 star, 2 stars, 3 stars, 4 stars, or 5 stars and write their review
 ///      directly inside the app without leaving for the Play Store.
 ///    - Google Play automatically adds and publishes the review to the Play Store.
 ///    - Triggers naturally after reading 3 Hadiths or saving a Bookmark.
-/// 
+///
 /// 2. Direct Play Store Launch (Button tap):
 ///    - When user explicitly taps "Rate this App" in Settings, Menu, or About Screen,
 ///      it directly opens the official Google Play Store app page.
@@ -64,7 +64,9 @@ class InAppReviewService {
         // Cooldown: at least 3 days between automatic review prompts
         final lastPrompt = prefs.getInt(_keyLastPromptTime);
         if (lastPrompt != null) {
-          final diff = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(lastPrompt));
+          final diff = DateTime.now().difference(
+            DateTime.fromMillisecondsSinceEpoch(lastPrompt),
+          );
           if (diff < const Duration(days: 3)) {
             return;
           }
@@ -75,7 +77,10 @@ class InAppReviewService {
     _sessionPromptShown = true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_keyLastPromptTime, DateTime.now().millisecondsSinceEpoch);
+      await prefs.setInt(
+        _keyLastPromptTime,
+        DateTime.now().millisecondsSinceEpoch,
+      );
     } catch (_) {}
 
     try {
@@ -113,7 +118,9 @@ class InAppReviewService {
   }
 
   /// Track hadith reads and trigger Google Play Native In-App Review
-  static Future<void> incrementHadithReadAndCheckPrompt(BuildContext context) async {
+  static Future<void> incrementHadithReadAndCheckPrompt(
+    BuildContext context,
+  ) async {
     _sessionHadithsRead++;
 
     if (_cachedHasRated == true || _sessionPromptShown) return;
@@ -135,7 +142,10 @@ class InAppReviewService {
   }
 
   /// Trigger native review when user bookmarks a hadith
-  static Future<void> checkPromptOnAction(BuildContext context, {required String action}) async {
+  static Future<void> checkPromptOnAction(
+    BuildContext context, {
+    required String action,
+  }) async {
     if (_cachedHasRated == true || _sessionPromptShown) return;
     await Future.delayed(const Duration(milliseconds: 600));
     await requestNativeReview();
@@ -148,11 +158,16 @@ class InAppReviewService {
     await markRated();
 
     final Uri marketUri = Uri.parse('market://details?id=$packageName');
-    final Uri webUri = Uri.parse('https://play.google.com/store/apps/details?id=$packageName');
+    final Uri webUri = Uri.parse(
+      'https://play.google.com/store/apps/details?id=$packageName',
+    );
 
     // 1. Direct Play Store App launch (market://)
     try {
-      final launched = await launchUrl(marketUri, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(
+        marketUri,
+        mode: LaunchMode.externalApplication,
+      );
       if (launched) return;
     } catch (_) {}
 
@@ -173,7 +188,10 @@ class InAppReviewService {
     await openGooglePlayStore();
   }
 
-  static Future<void> showRatingDialog(BuildContext context, {bool isManual = false}) async {
+  static Future<void> showRatingDialog(
+    BuildContext context, {
+    bool isManual = false,
+  }) async {
     if (isManual) {
       await openGooglePlayStore();
     } else {

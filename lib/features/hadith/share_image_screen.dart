@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../settings/settings_provider.dart';
 import 'package:flutter/foundation.dart'; // For kIsWeb
+import '../../widgets/chunked_text.dart';
 
 class ShareImageScreen extends ConsumerStatefulWidget {
   final Hadith hadith;
@@ -157,7 +158,7 @@ class _ShareImageScreenState extends ConsumerState<ShareImageScreen> {
                 ],
 
                 if (settings.showArabic && widget.hadith.arabicText.isNotEmpty) ...[
-                  Text(
+                  ChunkedText(
                     widget.hadith.arabicText,
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
@@ -172,7 +173,7 @@ class _ShareImageScreenState extends ConsumerState<ShareImageScreen> {
                 ],
 
                 if (settings.showUrdu && widget.hadith.urduText.isNotEmpty) ...[
-                  Text(
+                  ChunkedText(
                     widget.hadith.urduText,
                     textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
@@ -187,7 +188,7 @@ class _ShareImageScreenState extends ConsumerState<ShareImageScreen> {
                 ],
 
                 if (settings.showEnglish && widget.hadith.englishText.isNotEmpty) ...[
-                  Text(
+                  ChunkedText(
                     widget.hadith.englishText,
                     textAlign: TextAlign.left,
                     textDirection: TextDirection.ltr,

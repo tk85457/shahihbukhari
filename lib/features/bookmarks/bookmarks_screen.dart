@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../data/repositories/hadith_repository.dart';
 import '../../domain/models/models.dart';
 import '../settings/settings_provider.dart';
+import '../../widgets/text_preview.dart';
 
 final bookmarkedHadithsProvider = FutureProvider<List<Map<String, dynamic>>>((
   ref,
@@ -264,7 +265,7 @@ class BookmarksScreen extends ConsumerWidget {
                           ],
                           const SizedBox(height: 8),
                           Text(
-                            hadith.englishText,
+                            previewText(hadith.englishText),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTheme.safeGetFont(

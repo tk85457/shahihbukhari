@@ -40,10 +40,7 @@ class AppShell extends StatelessWidget {
 final goRouter = GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const SplashScreen(),
-    ),
+    GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
     GoRoute(
       path: '/language-select',
       builder: (context, state) => const LanguageSelectScreen(),
@@ -106,7 +103,9 @@ final goRouter = GoRouter(
               builder: (context, state) {
                 final chapterId = int.parse(state.pathParameters['chapterId']!);
                 final startIndex =
-                    int.tryParse(state.uri.queryParameters['startIndex'] ?? '0') ??
+                    int.tryParse(
+                      state.uri.queryParameters['startIndex'] ?? '0',
+                    ) ??
                     0;
                 return HadithDetailScreen(
                   chapterId: chapterId,

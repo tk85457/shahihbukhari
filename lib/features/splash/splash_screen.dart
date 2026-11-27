@@ -11,7 +11,7 @@ import '../../core/services/in_app_review_service.dart';
 // Read version from pubspec.yaml at build time
 const String appVersion = String.fromEnvironment(
   'APP_VERSION',
-  defaultValue: '1.1.25',
+  defaultValue: '1.1.26',
 );
 
 class SplashScreen extends StatefulWidget {
@@ -118,7 +118,7 @@ class _SplashScreenState extends State<SplashScreen>
 
       // Trigger Isar warm-up in background (for search indexing) without blocking splash navigation
       // Errors are logged only; the next caller of `db` retries cleanly.
-      IsarService.instance.db.then<void>(
+      IsarService.instance.warmUpIfNeeded().then<void>(
         (_) {},
         onError: (Object err) {
           debugPrint('Background Isar warm-up error: $err');

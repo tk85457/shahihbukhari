@@ -93,156 +93,164 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
             ),
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              context.go('/home/settings');
-            },
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
-            onSelected: (value) {
-              switch (value) {
-                case 'RateApp':
-                  InAppReviewService.showRatingDialog(context, isManual: true);
-                  break;
-                case 'Backup':
-                  _showBackupDialog(context, ref);
-                  break;
-                case 'Author':
-                  context.go('/home/about');
-                  break;
-                case 'AppIntro':
-                  context.go('/home/about');
-                  break;
-                case 'MoreApps':
-                  HapticFeedback.lightImpact();
-                  context.go('/home/more-apps');
-                  break;
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'MoreApps',
-                child: Row(
-                  children: [
-                    Icon(Icons.auto_stories_rounded, color: Color(0xFF0A7E47), size: 22),
-                    SizedBox(width: 10),
-                    Text('Other Hadith Apps 📚'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'RateApp',
-                child: Row(
-                  children: [
-                    Icon(Icons.star_rounded, color: Colors.amber, size: 22),
-                    SizedBox(width: 10),
-                    Text('Rate this App ⭐'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'Backup',
-                child: Text('Backup and Restore Data'),
-              ),
-              const PopupMenuItem(
-                value: 'Author',
-                child: Text('Author Introduction'),
-              ),
-              const PopupMenuItem(
-                value: 'AppIntro',
-                child: Text('App Introduction'),
-              ),
-            ],
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          HapticFeedback.mediumImpact();
-          ref.invalidate(chaptersProvider);
-          ref.invalidate(hadithOfTheDayProvider);
-          ref.invalidate(statsProvider);
-          ref.invalidate(chapterProgressProvider);
-        },
-        child: CustomScrollView(
-          slivers: [
-            // Grid Menu
-            SliverToBoxAdapter(
-              child: _buildGridMenu(context, ref, isDark)
-                  .animate()
-                  .fadeIn(duration: 600.ms)
-                  .slideY(begin: -0.1, end: 0, curve: Curves.easeOutCubic),
-            ),
-            // Hadith of the Day (Premium Card)
-            SliverToBoxAdapter(
-              child: _buildHadithOfTheDay(context, ref, isDark)
-                  .animate()
-                  .fadeIn(delay: 150.ms, duration: 600.ms)
-                  .scale(
-                    begin: const Offset(0.95, 0.95),
-                    end: const Offset(1, 1),
-                    curve: Curves.easeOutBack,
-                  ),
-            ),
-            // Stats Dashboard
-            SliverToBoxAdapter(
-              child: _buildStatsDashboard(context, ref, isDark)
-                  .animate()
-                  .fadeIn(delay: 300.ms, duration: 600.ms)
-                  .slideX(begin: 0.1, end: 0),
-            ),
-            // Search Bar
-            SliverToBoxAdapter(
-              child: _buildSearchBar(context, isDark)
-                  .animate()
-                  .fadeIn(delay: 400.ms, duration: 600.ms)
-                  .shimmer(color: Colors.white24),
-            ),
-            // Other Hadith Apps Discovery Banner
-            SliverToBoxAdapter(
-              child: _buildOtherAppsBanner(context, isDark)
-                  .animate()
-                  .fadeIn(delay: 450.ms, duration: 500.ms)
-                  .slideY(begin: 0.05, end: 0),
-            ),
-            chaptersAsync.when(
-              loading: () => SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      ShimmerLoading(child: ShimmerLoading.chapterCard()),
-                  childCount: 6,
-                ),
-              ),
-              error: (e, st) =>
-                  SliverFillRemaining(child: Center(child: Text('Error: $e'))),
-              data: (chapters) {
-                final progressAsync = ref.watch(chapterProgressProvider);
-                final progressMap = progressAsync.value ?? {};
-                return SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final chapter = chapters[index];
-                    final progress = progressMap[chapter.id];
-                    return _ChapterCard(
-                      chapter: chapter,
-                      index: index,
-                      isDark: isDark,
-                      progress: progress,
-                    );
-                  }, childCount: chapters.length),
-                );
+            IconButton(
+              icon: const Icon(Icons.settings),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                context.go('/home/settings');
               },
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 80)),
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert),
+              onSelected: (value) {
+                switch (value) {
+                  case 'RateApp':
+                    InAppReviewService.showRatingDialog(
+                      context,
+                      isManual: true,
+                    );
+                    break;
+                  case 'Backup':
+                    _showBackupDialog(context, ref);
+                    break;
+                  case 'Author':
+                    context.go('/home/about');
+                    break;
+                  case 'AppIntro':
+                    context.go('/home/about');
+                    break;
+                  case 'MoreApps':
+                    HapticFeedback.lightImpact();
+                    context.go('/home/more-apps');
+                    break;
+                }
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'MoreApps',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.auto_stories_rounded,
+                        color: Color(0xFF0A7E47),
+                        size: 22,
+                      ),
+                      SizedBox(width: 10),
+                      Text('Other Hadith Apps 📚'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'RateApp',
+                  child: Row(
+                    children: [
+                      Icon(Icons.star_rounded, color: Colors.amber, size: 22),
+                      SizedBox(width: 10),
+                      Text('Rate this App ⭐'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'Backup',
+                  child: Text('Backup and Restore Data'),
+                ),
+                const PopupMenuItem(
+                  value: 'Author',
+                  child: Text('Author Introduction'),
+                ),
+                const PopupMenuItem(
+                  value: 'AppIntro',
+                  child: Text('App Introduction'),
+                ),
+              ],
+            ),
           ],
         ),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            HapticFeedback.mediumImpact();
+            ref.invalidate(chaptersProvider);
+            ref.invalidate(hadithOfTheDayProvider);
+            ref.invalidate(statsProvider);
+            ref.invalidate(chapterProgressProvider);
+          },
+          child: CustomScrollView(
+            slivers: [
+              // Grid Menu
+              SliverToBoxAdapter(
+                child: _buildGridMenu(context, ref, isDark)
+                    .animate()
+                    .fadeIn(duration: 600.ms)
+                    .slideY(begin: -0.1, end: 0, curve: Curves.easeOutCubic),
+              ),
+              // Hadith of the Day (Premium Card)
+              SliverToBoxAdapter(
+                child: _buildHadithOfTheDay(context, ref, isDark)
+                    .animate()
+                    .fadeIn(delay: 150.ms, duration: 600.ms)
+                    .scale(
+                      begin: const Offset(0.95, 0.95),
+                      end: const Offset(1, 1),
+                      curve: Curves.easeOutBack,
+                    ),
+              ),
+              // Stats Dashboard
+              SliverToBoxAdapter(
+                child: _buildStatsDashboard(context, ref, isDark)
+                    .animate()
+                    .fadeIn(delay: 300.ms, duration: 600.ms)
+                    .slideX(begin: 0.1, end: 0),
+              ),
+              // Search Bar
+              SliverToBoxAdapter(
+                child: _buildSearchBar(context, isDark)
+                    .animate()
+                    .fadeIn(delay: 400.ms, duration: 600.ms)
+                    .shimmer(color: Colors.white24),
+              ),
+              // Other Hadith Apps Discovery Banner
+              SliverToBoxAdapter(
+                child: _buildOtherAppsBanner(context, isDark)
+                    .animate()
+                    .fadeIn(delay: 450.ms, duration: 500.ms)
+                    .slideY(begin: 0.05, end: 0),
+              ),
+              chaptersAsync.when(
+                loading: () => SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) =>
+                        ShimmerLoading(child: ShimmerLoading.chapterCard()),
+                    childCount: 6,
+                  ),
+                ),
+                error: (e, st) => SliverFillRemaining(
+                  child: Center(child: Text('Error: $e')),
+                ),
+                data: (chapters) {
+                  final progressAsync = ref.watch(chapterProgressProvider);
+                  final progressMap = progressAsync.value ?? {};
+                  return SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final chapter = chapters[index];
+                      final progress = progressMap[chapter.id];
+                      return _ChapterCard(
+                        chapter: chapter,
+                        index: index,
+                        isDark: isDark,
+                        progress: progress,
+                      );
+                    }, childCount: chapters.length),
+                  );
+                },
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 80)),
+            ],
+          ),
+        ),
+        floatingActionButton: _buildResumeButton(context, ref, isDark),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       ),
-      floatingActionButton: _buildResumeButton(context, ref, isDark),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-    ),
-  );
+    );
   }
 
   Widget _buildOtherAppsBanner(BuildContext context, bool isDark) {
@@ -303,7 +311,10 @@ class HomeScreen extends ConsumerWidget {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.amber.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(6),
@@ -324,7 +335,9 @@ class HomeScreen extends ConsumerWidget {
                         'All Hadith, Sahih Muslim, Abu Dawood & more',
                         style: TextStyle(
                           fontSize: 12,
-                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                          color: isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
                         ),
                       ),
                     ],

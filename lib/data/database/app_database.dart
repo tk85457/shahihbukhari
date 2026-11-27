@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import '../../core/platform/native_bridge.dart';
 
 /// Production database with asset-copy-on-first-launch pattern.
 /// Data tables (chapters, hadiths) come from the pre-built asset.
@@ -54,20 +55,41 @@ class AppDatabase {
 
   /// Copy the pre-built database from assets to the app directory.
   Future<void> _copyFromAssets(String targetPath) async {
-    final data = await rootBundle.load('assets/db/$_dbName');
-    final bytes = data.buffer.asUint8List(
-      data.offsetInBytes,
-      data.lengthInBytes,
-    );
-    if (bytes.isEmpty) {
-      throw StateError('Bundled database asset assets/db/$_dbName is empty.');
-    }
     // Write to a temp file and rename: if the app is killed or the disk fills
     // up mid-copy, no half-written database is ever left at the real path.
-    final tmp = File('$targetPath.tmp');
+    final tmpPath = '$targetPath.tmp';
+    final tmp = File(tmpPath);
     try {
       if (await tmp.exists()) await tmp.delete();
-      await tmp.writeAsBytes(bytes, flush: true);
+
+      // Preferred (Android): stream the asset natively on a background thread
+      // in 64 KB chunks. Peak memory ~64 KB instead of holding the whole 27 MB
+      // database in RAM (twice) like rootBundle.load() does - that spike is a
+      // classic out-of-memory / ANR trigger on low-end phones.
+      var copied = await NativeBridge.copyAssetToFile(
+        assetKey: 'assets/db/$_dbName',
+        targetPath: tmpPath,
+      );
+
+      if (!copied) {
+        // Fallback (iOS/desktop, or the native call failed).
+        final data = await rootBundle.load('assets/db/$_dbName');
+        final bytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        if (bytes.isEmpty) {
+          throw StateError(
+            'Bundled database asset assets/db/$_dbName is empty.',
+          );
+        }
+        await tmp.writeAsBytes(bytes, flush: true);
+        copied = true;
+      }
+
+      if (!await tmp.exists() || await tmp.length() == 0) {
+        throw StateError('Copied database file is missing or empty.');
+      }
       await tmp.rename(targetPath);
     } catch (_) {
       try {

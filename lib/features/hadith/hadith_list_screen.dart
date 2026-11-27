@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../data/repositories/hadith_repository.dart';
 import '../../domain/models/models.dart';
 import '../settings/settings_provider.dart';
+import '../../widgets/text_preview.dart';
 
 final chapterHadithsListProvider = FutureProvider.family<List<Hadith>, int>((ref, chapterId) async {
   final repo = ref.watch(hadithRepositoryProvider);
@@ -154,7 +155,7 @@ class HadithListScreen extends ConsumerWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    hadith.urduText.replaceAll('\n', ' '),
+                                    previewText(hadith.urduText),
                                     textAlign: TextAlign.right,
                                     textDirection: TextDirection.rtl,
                                     maxLines: 2,

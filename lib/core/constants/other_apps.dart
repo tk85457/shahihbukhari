@@ -123,7 +123,9 @@ class OtherHadithApps {
   static Future<bool> launchDeveloperPage() async {
     final query = Uri.encodeComponent(developerName);
     final marketUri = Uri.parse('market://search?q=pub:$query');
-    final webUri = Uri.parse('https://play.google.com/store/apps/developer?id=$query');
+    final webUri = Uri.parse(
+      'https://play.google.com/store/apps/developer?id=$query',
+    );
 
     try {
       final launched = await launchUrl(
@@ -134,10 +136,7 @@ class OtherHadithApps {
     } catch (_) {}
 
     try {
-      return await launchUrl(
-        webUri,
-        mode: LaunchMode.externalApplication,
-      );
+      return await launchUrl(webUri, mode: LaunchMode.externalApplication);
     } catch (_) {
       return false;
     }
